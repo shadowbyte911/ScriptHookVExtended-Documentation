@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptHookVE (SHVE) — Native Documentation</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1, h2 { border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h1 { font-size: 2rem; }
+    h2 { margin-top: 2.25rem; font-size: 1.35rem; color: var(--accent); }
+    p, li { color: var(--text); }
+    code { background: #1f242c; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; }
+    pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #1c2128; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .hash { color: #79c0ff; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ScriptHookVE (SHVE) Documentation</h1>
+    <p>ScriptHookVE extends ScriptHookV with custom natives for runtime texture replacement, D3D11 render hooks, and HUD status text.</p>
+
+    <h2>CORE Natives</h2>
+    <table>
+      <thead><tr><th>Native</th><th>Hash</th><th>Phases</th><th>Signature &amp; Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>VE_CORE_VERSION</code></td><td class="hash">0x554EDD835395EF5F</td><td>Boot, Gameplay, Pause</td><td><code>int VE_CORE_VERSION()</code><br>Returns the SHVE ABI version number.</td></tr>
+        <tr><td><code>VE_CORE_IS_READY</code></td><td class="hash">0x955C2697E9FB1C2C</td><td>Boot, Gameplay, Pause</td><td><code>int VE_CORE_IS_READY()</code><br>Returns <code>1</code> once the native table and D3D11 render lane are ready.</td></tr>
+        <tr><td><code>VE_CORE_LOG</code></td><td class="hash">0x5311D49446D94614</td><td>Boot, Gameplay, Pause</td><td><code>void VE_CORE_LOG(const char* msg)</code><br>Appends a message to <code>ScriptHookVE.log</code>.</td></tr>
+        <tr><td><code>VE_CORE_BOOT_PHASE</code></td><td class="hash">0x625C8E6F6F3512C9</td><td>Boot, Gameplay, Pause</td><td><code>int VE_CORE_BOOT_PHASE()</code><br>Returns the current game boot/loading phase.</td></tr>
+        <tr><td><code>VE_CORE_RENDER_PUSH</code></td><td class="hash">0x539784731367F170</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_CORE_RENDER_PUSH(void (*fn)(void*), void* user)</code><br>Queues a callback to run on the D3D11 render thread.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>TEX Natives</h2>
+    <p><code>txd</code> is the dictionary name in GTA's streaming module (e.g. <code>"platform:/textures/graphics"</code> or <code>"minimap"</code>). If you don't know <code>txd</code>, use <code>VE_TEX_RULE_ADD</code> to match by size and mip-0 FNV-1a hash.</p>
+    <table>
+      <thead><tr><th>Native</th><th>Hash</th><th>Phases</th><th>Signature &amp; Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>VE_TEX_FIND</code></td><td class="hash">0x147DB1F1493260D9</td><td>Boot, Gameplay, Pause</td><td><code>uint64 VE_TEX_FIND(const char* txd, const char* txn)</code><br>Finds a <code>grcTexture*</code> by dictionary and texture name.</td></tr>
+        <tr><td><code>VE_TEX_GET_SRV</code></td><td class="hash">0xDD3FE4513822D707</td><td>Boot, Gameplay, Pause</td><td><code>uint64 VE_TEX_GET_SRV(uint64 tex)</code><br>Returns the D3D11 <code>ID3D11ShaderResourceView*</code> for a <code>grcTexture*</code>.</td></tr>
+        <tr><td><code>VE_TEX_SET_SRV</code></td><td class="hash">0xA84B3305C6CE15CD</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_SET_SRV(uint64 tex, uint64 srv)</code><br>Overrides a <code>grcTexture*</code>'s D3D11 SRV directly.</td></tr>
+        <tr><td><code>VE_TEX_REPLACE</code></td><td class="hash">0x96A33A3F22969522</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_REPLACE(const char* txd, const char* txn, const char* imagePath)</code><br>Replaces a texture from an image/DDS file on disk and persists across streaming.</td></tr>
+        <tr><td><code>VE_TEX_RESTORE</code></td><td class="hash">0xD17F8FA31D13880B</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RESTORE(const char* txd, const char* txn)</code><br>Restores a texture previously replaced with <code>VE_TEX_REPLACE</code>.</td></tr>
+        <tr><td><code>VE_TEX_REPLACE_PTR</code></td><td class="hash">0xFA913F93BFF02B63</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_REPLACE_PTR(uint64 tex, const char* imagePath)</code><br>Replaces a <code>grcTexture*</code> directly from an image/DDS file.</td></tr>
+        <tr><td><code>VE_TEX_RESTORE_PTR</code></td><td class="hash">0xA6F7C44077DE2323</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RESTORE_PTR(uint64 tex)</code><br>Restores a <code>grcTexture*</code> replaced with <code>VE_TEX_REPLACE_PTR</code>.</td></tr>
+        <tr><td><code>VE_TEX_RULE_ADD</code></td><td class="hash">0xFFE1C9CEF5FC7AEF</td><td>Boot, Gameplay, Pause</td><td><code>uint32 VE_TEX_RULE_ADD(uint64 pixelHash, int width, int height, const char* imagePath)</code><br>Arms a creation-time rule that swaps matching textures by size and mip-0 hash.</td></tr>
+        <tr><td><code>VE_TEX_RULE_REMOVE</code></td><td class="hash">0x5F349AFF9E28B3B6</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RULE_REMOVE(uint32 rule)</code><br>Removes a rule previously added with <code>VE_TEX_RULE_ADD</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>HUD Natives</h2>
+    <table>
+      <thead><tr><th>Native</th><th>Hash</th><th>Phases</th><th>Signature &amp; Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>VE_HUD_STATUS_TEXT_SET</code></td><td class="hash">0xE23ADBBA028E2CC8</td><td>Gameplay (effect)</td><td><code>void VE_HUD_STATUS_TEXT_SET(const char* text, int type, int priority)</code><br>Displays a status label with a spinner in the lower-right corner (e.g. <code>type=5, priority=1</code>). Can be called in any phase, but only appears during gameplay.</td></tr>
+        <tr><td><code>VE_HUD_STATUS_TEXT_CLEAR</code></td><td class="hash">0x5E700D9FC1F64BC0</td><td>Gameplay (effect)</td><td><code>void VE_HUD_STATUS_TEXT_CLEAR(int priority)</code><br>Clears the lower-right status label for the given priority. Can be called in any phase, but only affects gameplay.</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
