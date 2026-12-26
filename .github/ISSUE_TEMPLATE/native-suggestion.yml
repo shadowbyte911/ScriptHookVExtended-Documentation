@@ -1,0 +1,39 @@
+name: Native suggestion
+description: Propose a native for ScriptHookVE
+title: "[Native suggestion]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the problem this native would solve and enough detail for maintainers to evaluate it. Please check the existing native documentation before submitting.
+  - type: input
+    id: native_name
+    attributes:
+      label: Proposed native name
+      description: Use a descriptive name. The final name and hash may differ.
+      placeholder: VE_EXAMPLE_ACTION
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What should it do?
+      description: Describe the behavior and the problem it would solve.
+      placeholder: I would use this native to...
+    validations:
+      required: true
+  - type: textarea
+    id: signature
+    attributes:
+      label: Expected signature and parameters
+      description: If you have an idea, show the expected arguments, return value, and important behavior.
+      placeholder: "bool VE_EXAMPLE_ACTION(int value)"
+    validations:
+      required: false
+  - type: textarea
+    id: references
+    attributes:
+      label: References or related natives
+      description: Link relevant game, SDK, or documentation references, or mention related existing natives.
+    validations:
+      required: false
