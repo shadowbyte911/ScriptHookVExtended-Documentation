@@ -27,7 +27,7 @@
 <body>
   <main>
     <h1>ScriptHookVE (SHVE) Documentation</h1>
-    <p>ScriptHookVE extends ScriptHookV with custom natives for runtime texture replacement, D3D11 render hooks, and HUD status text.</p>
+    <p>ScriptHookVE extends ScriptHookV with custom natives for runtime texture replacement, D3D11 render hooks, and HUD/loading text control.</p>
     <a class="btn" href="./ve_natives.h" download="ve_natives.h">Download ve_natives.h</a>
     <a class="secondary-link" href="./suggestions.html">Suggest a native</a>
 
@@ -44,28 +44,33 @@
     </table>
 
     <h2>TEX Natives</h2>
-    <p><code>txd</code> is the dictionary name in GTA's streaming module (e.g. <code>"platform:/textures/graphics"</code> or <code>"minimap"</code>). If you don't know <code>txd</code>, use <code>VE_TEX_RULE_ADD</code> to match by size and mip-0 FNV-1a hash.</p>
+    <p><code>txd</code> is the dictionary name in GTA's streaming module (e.g. <code>"platform:/textures/graphics"</code> or <code>"minimap"</code>). Old names (<code>VE_TEX_FIND</code>, <code>VE_TEX_REPLACE</code>, <code>VE_TEX_RESTORE</code>, <code>VE_TEX_REPLACE_PTR</code>, <code>VE_TEX_RESTORE_PTR</code>, <code>VE_TEX_GET_SRV</code>, <code>VE_TEX_SET_SRV</code>, <code>VE_TEX_RULE_ADD</code>, <code>VE_TEX_RULE_REMOVE</code>) remain supported as deprecated aliases that log a warning.</p>
     <table>
-      <thead><tr><th>Native</th><th>Hash</th><th>Phases</th><th>Signature &amp; Effect</th></tr></thead>
+      <thead><tr><th>Native</th><th>Hash</th><th>Target</th><th>Signature &amp; Effect</th></tr></thead>
       <tbody>
-        <tr><td><code>VE_TEX_FIND</code></td><td class="hash">0x147DB1F1493260D9</td><td>Boot, Gameplay, Pause</td><td><code>uint64 VE_TEX_FIND(const char* txd, const char* txn)</code><br>Finds a <code>grcTexture*</code> by dictionary and texture name.</td></tr>
-        <tr><td><code>VE_TEX_GET_SRV</code></td><td class="hash">0xDD3FE4513822D707</td><td>Boot, Gameplay, Pause</td><td><code>uint64 VE_TEX_GET_SRV(uint64 tex)</code><br>Returns the D3D11 <code>ID3D11ShaderResourceView*</code> for a <code>grcTexture*</code>.</td></tr>
-        <tr><td><code>VE_TEX_SET_SRV</code></td><td class="hash">0xA84B3305C6CE15CD</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_SET_SRV(uint64 tex, uint64 srv)</code><br>Overrides a <code>grcTexture*</code>'s D3D11 SRV directly.</td></tr>
-        <tr><td><code>VE_TEX_REPLACE</code></td><td class="hash">0x96A33A3F22969522</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_REPLACE(const char* txd, const char* txn, const char* imagePath)</code><br>Replaces a texture from an image/DDS file on disk and persists across streaming.</td></tr>
-        <tr><td><code>VE_TEX_RESTORE</code></td><td class="hash">0xD17F8FA31D13880B</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RESTORE(const char* txd, const char* txn)</code><br>Restores a texture previously replaced with <code>VE_TEX_REPLACE</code>.</td></tr>
-        <tr><td><code>VE_TEX_REPLACE_PTR</code></td><td class="hash">0xFA913F93BFF02B63</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_REPLACE_PTR(uint64 tex, const char* imagePath)</code><br>Replaces a <code>grcTexture*</code> directly from an image/DDS file.</td></tr>
-        <tr><td><code>VE_TEX_RESTORE_PTR</code></td><td class="hash">0xA6F7C44077DE2323</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RESTORE_PTR(uint64 tex)</code><br>Restores a <code>grcTexture*</code> replaced with <code>VE_TEX_REPLACE_PTR</code>.</td></tr>
-        <tr><td><code>VE_TEX_RULE_ADD</code></td><td class="hash">0xFFE1C9CEF5FC7AEF</td><td>Boot, Gameplay, Pause</td><td><code>uint32 VE_TEX_RULE_ADD(uint64 pixelHash, int width, int height, const char* imagePath)</code><br>Arms a creation-time rule that swaps matching textures by size and mip-0 hash.</td></tr>
-        <tr><td><code>VE_TEX_RULE_REMOVE</code></td><td class="hash">0x5F349AFF9E28B3B6</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_TEX_RULE_REMOVE(uint32 rule)</code><br>Removes a rule previously added with <code>VE_TEX_RULE_ADD</code>.</td></tr>
+        <tr><td><code>VE_TEX_DICT_FIND</code></td><td class="hash">0xE5D5F2C61466E844</td><td>HUD / .ytd</td><td><code>uint64 VE_TEX_DICT_FIND(const char* txd, const char* txn)</code><br>Finds a loaded <code>grcTexture*</code> by dictionary and texture name.</td></tr>
+        <tr><td><code>VE_TEX_DICT_REPLACE</code></td><td class="hash">0xA70A7BA31C23BC9D</td><td>HUD / 2D / .ytd (live)</td><td><code>bool VE_TEX_DICT_REPLACE(const char* txd, const char* txn, const char* imagePath)</code><br>Swaps a <code>.ytd</code> texture's D3D11 SRV from a DDS file on disk and redirects <code>PSSetShaderResources</code>. Best for HUD/UI/2D textures and live swaps.</td></tr>
+        <tr><td><code>VE_TEX_DICT_RESTORE</code></td><td class="hash">0x0BF8E62369FD7C7C</td><td>HUD / 2D / .ytd</td><td><code>bool VE_TEX_DICT_RESTORE(const char* txd, const char* txn)</code><br>Restores a texture previously replaced with <code>VE_TEX_DICT_REPLACE</code>.</td></tr>
+        <tr><td><code>VE_TEX_PTR_REPLACE</code></td><td class="hash">0xE97CB97A4E3EA927</td><td>HUD / 2D / Pointer</td><td><code>bool VE_TEX_PTR_REPLACE(uint64 tex, const char* imagePath)</code><br>Same as <code>VE_TEX_DICT_REPLACE</code>, but takes a <code>grcTexture*</code> pointer directly.</td></tr>
+        <tr><td><code>VE_TEX_PTR_RESTORE</code></td><td class="hash">0x200D5920FE1D3FEB</td><td>HUD / 2D / Pointer</td><td><code>bool VE_TEX_PTR_RESTORE(uint64 tex)</code><br>Restores a <code>grcTexture*</code> replaced with <code>VE_TEX_PTR_REPLACE</code>.</td></tr>
+        <tr><td><code>VE_TEX_PTR_GET_SRV</code></td><td class="hash">0x5F06EBF9F3DB493C</td><td>D3D11 / Overlay</td><td><code>uint64 VE_TEX_PTR_GET_SRV(uint64 tex)</code><br>Returns the raw D3D11 <code>ID3D11ShaderResourceView*</code> of a <code>grcTexture*</code> (useful for drawing in-game textures in ImGui/D3D11 overlays).</td></tr>
+        <tr><td><code>VE_TEX_PTR_SET_SRV</code></td><td class="hash">0x79253E907E8B24D5</td><td>D3D11 / Custom SRV</td><td><code>bool VE_TEX_PTR_SET_SRV(uint64 tex, uint64 srv)</code><br>Assigns your own D3D11 <code>ID3D11ShaderResourceView*</code> (e.g. render target or procedural texture) onto a <code>grcTexture*</code>.</td></tr>
+        <tr><td><code>VE_TEX_HOOK_ADD</code></td><td class="hash">0x67EAF0DEDB471480</td><td>3D Meshes &amp; HUD (creation-time)</td><td><code>uint32 VE_TEX_HOOK_ADD(uint64 pixelHash, int width, int height, const char* imagePath)</code><br>Hooks <code>CreateTexture2D</code> to swap textures at GPU creation time by mip-0 FNV-1a hash and size. Works on both 3D vehicle/prop/ped meshes and HUD textures.</td></tr>
+        <tr><td><code>VE_TEX_HOOK_REMOVE</code></td><td class="hash">0x38CAA8E6D67160CA</td><td>3D Meshes &amp; HUD</td><td><code>bool VE_TEX_HOOK_REMOVE(uint32 rule)</code><br>Removes a creation-time hook added with <code>VE_TEX_HOOK_ADD</code>.</td></tr>
       </tbody>
     </table>
 
-    <h2>HUD Natives</h2>
+    <h2>HUD &amp; Loading Natives</h2>
     <table>
       <thead><tr><th>Native</th><th>Hash</th><th>Phases</th><th>Signature &amp; Effect</th></tr></thead>
       <tbody>
         <tr><td><code>VE_HUD_STATUS_TEXT_SET</code></td><td class="hash">0xE23ADBBA028E2CC8</td><td>Gameplay (effect)</td><td><code>void VE_HUD_STATUS_TEXT_SET(const char* text, int type, int priority)</code><br>Displays a status label with a spinner in the lower-right corner (e.g. <code>type=5, priority=1</code>). Can be called in any phase, but only appears during gameplay.</td></tr>
-        <tr><td><code>VE_HUD_STATUS_TEXT_CLEAR</code></td><td class="hash">0x5E700D9FC1F64BC0</td><td>Gameplay (effect)</td><td><code>void VE_HUD_STATUS_TEXT_CLEAR(int priority)</code><br>Clears the lower-right status label for the given priority. Can be called in any phase, but only affects gameplay.</td></tr>
+        <tr><td><code>VE_HUD_STATUS_TEXT_CLEAR</code></td><td class="hash">0x5E700D9FC1F64BC0</td><td>Gameplay (effect)</td><td><code>void VE_HUD_STATUS_TEXT_CLEAR(int priority)</code><br>Clears the lower-right status label for the given priority.</td></tr>
+        <tr><td><code>VE_HUD_CUSTOM_TEXT_ADD</code></td><td class="hash">0xD8612D77B1DE9454</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_HUD_CUSTOM_TEXT_ADD(const char* key, const char* value)</code><br>Overrides any GXT label by key via <code>CText::Get</code>.</td></tr>
+        <tr><td><code>VE_HUD_CUSTOM_TEXT_REMOVE</code></td><td class="hash">0x1ECCE7EA90CFF59E</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_HUD_CUSTOM_TEXT_REMOVE(const char* key)</code><br>Removes a GXT label override added with <code>VE_HUD_CUSTOM_TEXT_ADD</code>.</td></tr>
+        <tr><td><code>VE_LOADING_LABEL_SET</code></td><td class="hash">0x39DAD1B8CDDFDD10</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_LOADING_LABEL_SET(const char* value)</code><br>Overrides the <code>LOADING_SPLAYER_L</code> loading screen label.</td></tr>
+        <tr><td><code>VE_LOADING_LABEL_CLEAR</code></td><td class="hash">0x041ACA7065730348</td><td>Boot, Gameplay, Pause</td><td><code>bool VE_LOADING_LABEL_CLEAR()</code><br>Removes the <code>LOADING_SPLAYER_L</code> override.</td></tr>
+        <tr><td><code>VE_HUD_BARS_VISIBLE</code></td><td class="hash">0x7394D5592E328B41</td><td>Gameplay</td><td><code>bool VE_HUD_BARS_VISIBLE(bool visible)</code><br>Toggles the minimap health, armour, ability, and background bars together.</td></tr>
       </tbody>
     </table>
   </main>
