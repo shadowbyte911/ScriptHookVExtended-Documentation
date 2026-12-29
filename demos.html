@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demos — ScriptHookVE Documentation</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h2 { margin-top: 2rem; font-size: 1.35rem; color: var(--accent); }
+    p { color: var(--text); }
+    a { color: var(--accent); }
+    .back { display: inline-block; margin-bottom: 1rem; }
+    .demo { padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    .demo h2 { margin-top: 0; }
+    .demo-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+    pre { margin: 1rem 0 0; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; padding: 1rem; overflow-x: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9rem; }
+    .note { color: var(--muted); font-size: 0.95rem; }
+    .error { color: #ff7b72; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Back to native documentation</a>
+    <h1>Code demos</h1>
+    <p>Explore example scripts that use ScriptHookVExtended natives. Each demo is also available to download as a source file.</p>
+    <section class="demo" aria-labelledby="hud-bars-title">
+      <h2 id="hud-bars-title">Toggle HUD bars</h2>
+      <p>Waits for ScriptHookVExtended to become ready, then toggles the HUD bars with <code>F11</code>.</p>
+      <p class="demo-links">
+        <a href="./demos/VeHudBarsDemo.cs" download>Download VeHudBarsDemo.cs</a>
+        <a href="https://shadowbyte911.github.io/ScriptHookVExtended-Documentation/">Native documentation</a>
+      </p>
+      <pre><code id="demo-source" aria-live="polite">Loading source...</code></pre>
+    </section>
+  </main>
+  <script>
+    const source = document.getElementById("demo-source");
+    fetch("./demos/VeHudBarsDemo.cs")
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then(text => { source.textContent = text; })
+      .catch(error => {
+        source.textContent = `Unable to load demo source (${error.message}). Use the download link above to view the file.`;
+        source.classList.add("error");
+      });
+  </script>
+</body>
+</html>
