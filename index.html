@@ -58,6 +58,7 @@
         <tr><td><code>VE_TEX_PTR_SET_SRV</code></td><td class="hash">0x79253E907E8B24D5</td><td>D3D11 / Custom SRV</td><td><code>bool VE_TEX_PTR_SET_SRV(uint64 tex, uint64 srv)</code><br>Assigns your own D3D11 <code>ID3D11ShaderResourceView*</code> (e.g. render target or procedural texture) onto a <code>grcTexture*</code>.</td></tr>
         <tr><td><code>VE_TEX_HOOK_ADD</code></td><td class="hash">0x67EAF0DEDB471480</td><td>3D Meshes &amp; HUD (creation-time)</td><td><code>uint32 VE_TEX_HOOK_ADD(uint64 pixelHash, int width, int height, const char* imagePath)</code><br>Hooks <code>CreateTexture2D</code> to swap textures at GPU creation time by mip-0 FNV-1a hash and size. Works on both 3D vehicle/prop/ped meshes and HUD textures.</td></tr>
         <tr><td><code>VE_TEX_HOOK_REMOVE</code></td><td class="hash">0x38CAA8E6D67160CA</td><td>3D Meshes &amp; HUD</td><td><code>bool VE_TEX_HOOK_REMOVE(uint32 rule)</code><br>Removes a creation-time hook added with <code>VE_TEX_HOOK_ADD</code>.</td></tr>
+        <tr><td><code>VE_TEX_YTD_REPLACE</code></td><td class="hash">0xEBD22C6A665DF9FE</td><td>HUD / 2D / .ytd</td><td><code>bool VE_TEX_YTD_REPLACE(const char* targetTxd, const char* targetTxn, const char* ytdPath, const char* sourceTxn)</code><br>Extracts <code>sourceTxn</code> from a loose <code>.ytd</code> file on disk and swaps it onto <code>targetTxd/targetTxn</code>.</td></tr>
       </tbody>
     </table>
 
